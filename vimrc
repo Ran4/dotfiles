@@ -366,9 +366,6 @@ map <F10> :echo "hi<" . synIDattr(synID(line("."),col("."),1),"name") . '> trans
 \ . synIDattr(synID(line("."),col("."),0),"name") . "> lo<"
 \ . synIDattr(synIDtrans(synID(line("."),col("."),1)),"name") . ">"<CR>
 
-"Toggles paste mode
-set pastetoggle=<leader>t
-
 "Fixes slow responsiveness when scrolling in terms like iTerm(?)
 "set lazyredraw
 
