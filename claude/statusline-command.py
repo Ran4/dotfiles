@@ -365,6 +365,19 @@ if style and style.lower() not in ("default", "normal"):
     style_part = f"{DIM}{GREY}◆ {style}{RESET}"
 
 
+# 7. Account login email (not in the statusline input, so from ~/.claude.json)
+def account_email():
+    try:
+        with open(os.path.expanduser("~/.claude.json")) as f:
+            return json.load(f)["oauthAccount"]["emailAddress"] or ""
+    except Exception:
+        return ""
+
+
+email = account_email()
+email_part = f"{LIME}{email}{RESET}" if email else ""
+
+
 parts = [
     p
     for p in [
@@ -376,6 +389,7 @@ parts = [
         seven_d_part,
         *extra_rate_parts,
         style_part,
+        email_part,
     ]
     if p
 ]
