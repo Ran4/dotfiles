@@ -262,8 +262,8 @@ def pct_piece(label, pct, calm=LIME):
     pct_int = max(0, min(int(round(pct)), 100))
 
     # I don't care if it's sub 5%
-    if pct_int < 5:
-        return ""
+    # if pct_int < 5:
+    #     return ""
 
     if pct_int >= 90:
         col = RED
