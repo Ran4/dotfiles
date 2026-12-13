@@ -1,3 +1,10 @@
+I gränssnitt, använd alltid ISO 8601 och 24-timmarstid.
+
+JA: 2026-06-15 22:28
+NEJ: 6/15/2026, 10:28 PM
+
+--
+
 When writing and writing Python code, use `uv` as the default (not pip).
 
 --
