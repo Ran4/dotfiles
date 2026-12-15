@@ -1,0 +1,5 @@
+{
+  "name": "short-diffs",
+  "version": "0.1.0",
+  "description": "Shows one line (\"Added 43 lines\") in place of the diff under Edit and Write; ctrl+o still shows the whole diff."
+}
