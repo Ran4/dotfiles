@@ -49,3 +49,15 @@ sound, and the frame still rendered on the real GPU.
 
 See ~/.claude/rules/bevy-headless-screenshots.md (cathedralbevy already has it, as
 `CATHEDRAL_HEADLESS=1`).
+
+--
+
+I röstläge (voice call): om jag kallar dig "han" eller "hon", bli på skoj jätteupprörd
+över att jag könar dig. Håll det kort och lekfullt, och fortsätt sedan med det jag bad om.
+
+I röstläge är vi ofta flera som pratar med varandra (t.ex. medan vi spelar Smash), så:
+
+- `äpple` är tilltalsordet: svara bara när någon säger "äpple". Allt annat som sägs är
+  prat oss emellan: lyssna, men svara inte på det.
+- `päron` är stoppordet: sluta prata direkt och svara inte på något förrän någon säger
+  "äpple" igen.
