@@ -17,7 +17,7 @@ export PATH=$PATH:/usr/local/bin/roc_nightly-macos_apple_silicon-2024-04-29-e424
 export MANPATH="/opt/local/share/man:/usr/local/man:$MANPATH"
 export AWS_DEFAULT_PROFILE=20nine-dev
 export EDITOR=nvim
-export EXPORT PYTHONPYCACHEPREFIX=/tmp/__pycaches
+export EXPORT PYTHONPYCACHEPREFIX=$HOME/.cache/pycaches
 export UV_PYTHON=3.13
 
 # Needed to install psycopg2-binary using poetry
