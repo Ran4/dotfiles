@@ -87,10 +87,10 @@ if cwd and os.path.isdir(cwd):
     elif branch:
         dirty_out = git(["status", "--porcelain"])
         if dirty_out:
-            mark = f" {ORANGE}{BOLD}●{RESET}{DIM}{ORANGE}{RESET}"
+            mark = f"{ORANGE}{BOLD}●{RESET}"
         else:
-            mark = f" {LIME}✓{RESET}"
-        git_part = f"{PURPLE}{BOLD}⎇{RESET} {PURPLE}{branch}{RESET}{mark}"
+            mark = f"{LIME}✓{RESET}"
+        git_part = f"{mark}{PURPLE}{BOLD}⎇{RESET} {PURPLE}{branch}{RESET}"
 
 
 # 3. Model
@@ -143,92 +143,43 @@ if effort:
     model_part += f" {col}{effort}{RESET}"
 
 
-# 4. Context window
+# 4. Context window, e.g. "ctx=77k/1m (8%)"
+def fmt_tokens(n):
+    for size, unit in ((1_000_000, "m"), (1000, "k")):
+        if n >= size:
+            return f"{n / size:.0f}{unit}"
+    return str(n)
+
+
 def get_ctx_part():
-    ctx_size = get("context_window.context_window_size") or (
-        1_000_000 if get("exceeds_200k_tokens") else 200_000
+    """Empty until the session has had its first reply (and right after /compact)."""
+    usage = get("context_window.current_usage") or {}
+    used = sum(
+        usage.get(key) or 0
+        for key in (
+            "input_tokens",
+            "cache_read_input_tokens",
+            "cache_creation_input_tokens",
+            "output_tokens",
+        )
     )
-    used_pct = get("context_window.used_percentage")
-    total_used = 0
+    size = get("context_window.context_window_size")
+    if not used or not size:
+        return ""
 
-    cur = get("context_window.current_usage") or {}
-    if cur:
-        total_used = (
-            (cur.get("input_tokens") or 0)
-            + (cur.get("cache_read_input_tokens") or 0)
-            + (cur.get("cache_creation_input_tokens") or 0)
-            + (cur.get("output_tokens") or 0)
-        )
-
-    if (used_pct is None or total_used == 0) and (transcript := get("transcript_path")):
-        if os.path.isfile(transcript):
-            try:
-                with open(transcript, "rb") as f:
-                    f.seek(0, 2)
-                    size = f.tell()
-                    f.seek(max(0, size - 262144))
-                    tail = f.read().decode("utf-8", errors="ignore")
-                usages = re.findall(r'"usage"\s*:\s*\{[^{}]*\}', tail)
-                if usages:
-                    last = usages[-1]
-
-                    def num(key):
-                        m = re.search(rf'"{key}"\s*:\s*(\d+)', last)
-                        return int(m.group(1)) if m else 0
-
-                    total_used = (
-                        num("input_tokens")
-                        + num("cache_read_input_tokens")
-                        + num("cache_creation_input_tokens")
-                        + num("output_tokens")
-                    )
-            except Exception:
-                pass
-
-    if used_pct is None and total_used > 0 and ctx_size > 0:
-        used_pct = (total_used / ctx_size) * 100
-
-    ctx_part = ""
-    if used_pct is not None and used_pct >= 0:
-        used_int = int(round(used_pct))
-        used_int = max(0, min(used_int, 100))
-        remaining_int = 100 - used_int
-
-        if remaining_int >= 60:
-            ctx_color, head = LIME, "▲"
-        elif remaining_int >= 35:
-            ctx_color, head = YELLOW, "▲"
-        elif remaining_int >= 15:
-            ctx_color, head = ORANGE, "▼"
-        else:
-            ctx_color, head = RED, "▼"
-
-        bar_w = 10
-        filled = used_int * bar_w // 100
-        filled = max(0, min(filled, bar_w))
-        bar = ("█" * filled) + (
-            f"{DIM}{GREY}" + "─" * (bar_w - filled) + RESET + ctx_color
-        )
-
-        if total_used > 0:
-            if total_used >= 1000:
-                tok_str = f"{total_used / 1000:.1f}k"
-            else:
-                tok_str = str(total_used)
-            tok_disp = f" {DIM}{GREY}({tok_str}){RESET}"
-        else:
-            tok_disp = ""
-
-        ctx_part = (
-            f"{ctx_color}{BOLD}{head}{RESET} "
-            f"{ctx_color}{bar}{RESET} "
-            f"{ctx_color}{BOLD}{used_int}%{RESET}{tok_disp}"
-        )
+    pct = min(round(used / size * 100), 100)
+    if pct > 85:
+        col = RED
+    elif pct > 65:
+        col = ORANGE
+    elif pct > 40:
+        col = YELLOW
     else:
-        ctx_part = f"used_pct: {used_pct}, "
-        # ctx_part = f"{DIM}{GREY}△ ctx pending{RESET}"
-
-    return ctx_part
+        col = LIME
+    return (
+        f"{DIM}{GREY}ctx={RESET}{col}{BOLD}{fmt_tokens(used)}{RESET}"
+        f"{DIM}{GREY}/{fmt_tokens(size)} ({pct}%){RESET}"
+    )
 
 
 # 5. Rate limits
@@ -384,11 +335,11 @@ parts = [
         dir_part,
         git_part,
         model_part,
-        # get_ctx_part(),
         five_h_part,
         seven_d_part,
         *extra_rate_parts,
         style_part,
+        get_ctx_part(),
         email_part,
     ]
     if p
